@@ -1,0 +1,41 @@
+schema: spec-driven
+
+context: |
+  Language: ru
+  All artifacts must be written in ru.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Code identifiers, file paths, commands, and config keys stay as in the repo.
+
+  Ungate (package ungate, 3.1.0) — HTTP-шлюз Essence/CORE. Принимает query + action и выполняет их у провайдера.
+  Yarn Classic workspaces, Node >= 22, TypeScript. Сборка: yarn build (gulp all) пишет артефакты в bin/. bin/ не редактировать.
+  Конфиг рантайма — YAML в resources/config/ (PROPERTY_DIR). TOML не добавлять. Логер — обёртка pino в plugininf/lib/Logger.ts (снаружи IRufusLogger), конфиг logger.json (LOGGER_CONF).
+  Путь запроса: контекст по cv_path (по умолчанию /api) → сессия → data-плагины → провайдер. Действия: sql, dml, auth, file, upload, getfile.
+  Пакеты: server/ (кластер HTTP, admin, events, schedulers), plugininf/ (интерфейсы; базы NullPlugin, NullProvider, NullContext), contexts/, providers/, plugins/, events/, schedulers/.
+  Плагин подключается по имени класса ck_d_plugin из YAML, не новым импортом в ядро.
+  Схемы БД — Liquibase в dbms*, порядок: сначала dbms, затем зависимые. Локальное хранилище настроек по умолчанию sqlite3 (GATE_LOCAL_DB).
+  Колонки: в SQL и в TypeORM name префикс обязателен (ck_, ck_r_, ck_d_, cv_, cn_, cl_, cd_, ct_, cj_, cct_, ca_, cb_, cr_, cc_), свойство entity — без префикса, camelCase.
+  Postgres: пакет = схема и файл dbms/s_mp/<schema>.sql. JSON — pkg_json_<name>.f_modify_<entity> (jsonb). DML — pkg_<name>.p_modify_<entity> (rowtype). f_modify вызывает p_modify. Слои не смешивать.
+  Тестового набора нет. Проверка TypeScript — yarn build. HTTP-поведение, которое нельзя прогнать, явно помечать как не проверенное.
+  Менять только пакет, которому принадлежит поведение. Стиль файла сохранять. Зависимость или абстракцию на один вызов не добавлять.
+
+rules:
+  proposal:
+    - Назови пакет и путь запроса или ключ конфига, которых касается изменение.
+    - Явно напиши, что вне скоупа. Не предлагай перестройку шлюза или загрузчика плагинов.
+  specs:
+    - Описывай наблюдаемое поведение (запрос, конфиг, лог, схема), а не список правок файлов.
+    - Используй существующие имена действий и ключи конфига. Новые — только если изменение их добавляет.
+  design:
+    - Сначала существующий базовый класс и YAML-параметры, не новый каркас.
+    - Колонки и функции БД именовать по AGENTS.md: префикс в SQL, camelCase в entity; JSON и DML в разных схемах.
+  tasks:
+    - Одна задача — один пакет или одно поведение. Для правок TypeScript укажи yarn build.
+
+operations:
+  apply:
+    guidance:
+      - Не редактируй bin/ и прочую генерацию. Сборка — yarn build.
+      - Если затронуты HTTP, сессия или параметры плагина, напиши, что не удалось прогнать.
+  archive:
+    guidance:
+      - Перед завершением кратко сформулируй итог архивации.

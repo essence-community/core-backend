@@ -7,3 +7,5 @@ bin
 *.bak
 .gradle
 .cursor
+.claude
+.agents
